@@ -1,3 +1,5 @@
+create database if not exists uargflow;
+
 create table if not exists permiso(
 	id_permiso int auto_increment primary key,
 	nombre varchar(255) not NULL 
