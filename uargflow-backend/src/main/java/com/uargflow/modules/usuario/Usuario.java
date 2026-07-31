@@ -1,41 +1,27 @@
 package com.uargflow.modules.usuario;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "usuario")
+@Getter
+@Setter
+@AllArgsConstructor
+@ToString
 public class Usuario {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id_usuario;
+    @Column(name = "id_usuario")
+    private Long idUsuario;
 
     @Column(unique = true, nullable = false)
     private String email;
 
+    @Column(name = "nombre")
     private String nombre;
-
-    public Usuario() {
-    }
-
-    public Usuario(String email, String nombre) {
-        this.email = email;
-        this.nombre = nombre;
-    }
-
-    public Long getId() {
-        return id_usuario;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public String getNombre() {
-        return nombre;
-    }
-
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
 }

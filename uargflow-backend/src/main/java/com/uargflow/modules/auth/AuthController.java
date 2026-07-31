@@ -4,11 +4,13 @@ import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
 import com.google.api.client.json.gson.GsonFactory;
-import com.uargflow.modules.usuario.Usuario;
 import com.uargflow.modules.usuario.UsuarioService;
+import com.uargflow.modules.usuario.contratos.UsuarioDTO;
 import com.uargflow.utils.JwtUtil;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,8 +19,10 @@ import java.util.Collections;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping("/auth")
 @CrossOrigin(origins = "*")
+@AllArgsConstructor
+@Slf4j
 public class AuthController {
     @Value("${app.google.client-id}")
     private String googleClientId;
@@ -27,12 +31,10 @@ public class AuthController {
     private String jwtSecret;
 
     @Value("${app.jwt.expiration}")
-    private long jwtExpiration;
+    private Long jwtExpiration;
 
-    @Autowired
     private UsuarioService usuarioService;
 
-    @Autowired
     private JwtUtil jwtUtil;
 
     @PostMapping("/google")
@@ -54,10 +56,9 @@ public class AuthController {
 
             GoogleIdToken.Payload payload = idToken.getPayload();
             String email = payload.getEmail();
-            String nombre = (String) payload.get("name");
 
             // 1. Buscas o creas el usuario en MySQL
-            Usuario usuario = usuarioService.obtenerPorEmail(email);
+            UsuarioDTO usuario = usuarioService.obtenerPorEmail(email);
 
             // 2. Generas el token real
             String tokenJwt = jwtUtil.generarToken(usuario, jwtSecret, jwtExpiration);
@@ -65,8 +66,8 @@ public class AuthController {
             // 3. Devuelves los datos reales a React
             return ResponseEntity.ok(Map.of(
                     "mensaje", "Autenticación exitosa",
-                    "email", email,
-                    "nombre", nombre,
+                    "email", usuario.getEmail(),
+                    "nombre", usuario.getNombre(),
                     "jwt", tokenJwt));
 
         } catch (Exception e) {

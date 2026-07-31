@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/test")
+@RequestMapping("/test")
 @CrossOrigin(origins = "http://localhost:5173") // Para que React pueda llamarlo
 // REVIEW - Eliminar cuando ya no sea necesario para probar la autentificación.
 public class TestController {

@@ -1,6 +1,7 @@
 package com.uargflow.utils;
 
-import com.uargflow.modules.usuario.Usuario;
+import com.uargflow.modules.usuario.contratos.UsuarioDTO;
+
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
@@ -13,7 +14,7 @@ import java.util.Date;
 @Component
 public class JwtUtil {
 
-    public String generarToken(Usuario usuario, String secret, long expirationMillis) {
+    public String generarToken(UsuarioDTO usuario, String secret, Long expirationMillis) {
         // Convierte tu texto secreto del .env en una clave criptográfica real
         Key key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
 
