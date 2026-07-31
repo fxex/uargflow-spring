@@ -11,9 +11,8 @@ public class UsuarioService {
         this.usuarioRepository = usuarioRepository;
     }
 
-    public Usuario obtenerPorEmail(String email, String nombre) {
-        // Busca si el usuario ya existe. Si no existe, lo crea y lo guarda en la BD.
+    public Usuario obtenerPorEmail(String email) {
         return usuarioRepository.findByEmail(email)
-                .orElseGet(() -> usuarioRepository.save(new Usuario(email, nombre)));
+                .orElseThrow(() -> new RuntimeException("Usuario no encontrado."));
     }
 }

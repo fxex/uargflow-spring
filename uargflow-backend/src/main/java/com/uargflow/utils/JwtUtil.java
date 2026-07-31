@@ -28,4 +28,26 @@ public class JwtUtil {
                 .signWith(key, SignatureAlgorithm.HS256) // Firma de seguridad
                 .compact(); // Construye el token final (String)
     }
+
+    // Extrae el email (subject) guardado en el token
+    public String obtenerEmailDeToken(String token, String secret) {
+        Key key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getSubject();
+    }
+
+    // Valida que el token esté bien firmado y no haya expirado
+    public boolean validarToken(String token, String secret) {
+        try {
+            Key key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+            Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 }

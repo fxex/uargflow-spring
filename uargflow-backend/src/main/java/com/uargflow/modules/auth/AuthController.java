@@ -36,7 +36,7 @@ public class AuthController {
     private JwtUtil jwtUtil;
 
     @PostMapping("/google")
-    public ResponseEntity<?> loginConGoogle(@RequestBody Map<String, String> body) {
+    public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
         String tokenDeReact = body.get("token");
 
         try {
