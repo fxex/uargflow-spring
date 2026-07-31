@@ -48,26 +48,27 @@ public class AuthController {
             // Esto valida criptográficamente que el token viene de Google
             GoogleIdToken idToken = verifier.verify(tokenDeReact);
 
-            if (idToken != null) {
-                GoogleIdToken.Payload payload = idToken.getPayload();
-                String email = payload.getEmail();
-                String nombre = (String) payload.get("name");
-
-                // 1. Buscas o creas el usuario en MySQL
-                Usuario usuario = usuarioService.obtenerPorEmail(email, nombre);
-
-                // 2. Generas el token real
-                String tokenJwt = jwtUtil.generarToken(usuario, jwtSecret, jwtExpiration);
-
-                // 3. Devuelves los datos reales a React
-                return ResponseEntity.ok(Map.of(
-                        "mensaje", "Autenticación exitosa",
-                        "email", email,
-                        "nombre", nombre,
-                        "jwt", tokenJwt));
-            } else {
+            if (idToken == null) {
                 return ResponseEntity.status(401).body("Token de Google inválido");
             }
+
+            GoogleIdToken.Payload payload = idToken.getPayload();
+            String email = payload.getEmail();
+            String nombre = (String) payload.get("name");
+
+            // 1. Buscas o creas el usuario en MySQL
+            Usuario usuario = usuarioService.obtenerPorEmail(email);
+
+            // 2. Generas el token real
+            String tokenJwt = jwtUtil.generarToken(usuario, jwtSecret, jwtExpiration);
+
+            // 3. Devuelves los datos reales a React
+            return ResponseEntity.ok(Map.of(
+                    "mensaje", "Autenticación exitosa",
+                    "email", email,
+                    "nombre", nombre,
+                    "jwt", tokenJwt));
+
         } catch (Exception e) {
             return ResponseEntity.status(500).body("Error validando el token: " + e.getMessage());
         }
