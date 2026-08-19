@@ -22,8 +22,8 @@ public class JwtUtil {
         Date fechaExpiracion = new Date(ahora.getTime() + expirationMillis);
 
         return Jwts.builder()
-                .setSubject(usuario.getEmail()) // El "dueño" del token es el email
-                .claim("nombre", usuario.getNombre()) // Puedes guardar info extra aquí
+                .setSubject(usuario.getIdUsuario().toString()) // El "dueño" del token es el email
+                .claim("correo", usuario.getEmail()) // Puedes guardar info extra aquí
                 .setIssuedAt(ahora) // Fecha de creación
                 .setExpiration(fechaExpiracion) // Fecha de vencimiento
                 .signWith(key, SignatureAlgorithm.HS256) // Firma de seguridad
@@ -31,7 +31,7 @@ public class JwtUtil {
     }
 
     // Extrae el email (subject) guardado en el token
-    public String obtenerEmailDeToken(String token, String secret) {
+    public String obtenerIdUsuarioToken(String token, String secret) {
         Key key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         return Jwts.parserBuilder()
                 .setSigningKey(key)

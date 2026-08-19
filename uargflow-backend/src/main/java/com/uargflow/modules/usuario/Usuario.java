@@ -1,5 +1,8 @@
 package com.uargflow.modules.usuario;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,4 +27,12 @@ public class Usuario {
 
     @Column(name = "nombre")
     private String nombre;
+
+    @ManyToMany
+    @JoinTable(
+        name = "usuario_perfil",
+        joinColumns = @JoinColumn(name = "id_usuario"),
+        inverseJoinColumns = @JoinColumn(name = "id_perfil")
+    )
+    private Set<Perfil> perfiles = new HashSet<>();
 }
