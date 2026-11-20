@@ -63,7 +63,7 @@ public class AuthController {
             // 2. Generas el token real
             String tokenJwt = jwtUtil.generarToken(usuario, jwtSecret, jwtExpiration);
 
-            // 3. Devuelves los datos reales a React
+            // 3. Devuelves los datos reales
             return ResponseEntity.ok(Map.of(
                     "mensaje", "Autenticación exitosa",
                     "email", usuario.getEmail(),

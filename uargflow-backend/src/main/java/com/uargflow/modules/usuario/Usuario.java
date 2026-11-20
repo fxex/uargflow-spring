@@ -3,6 +3,8 @@ package com.uargflow.modules.usuario;
 import java.util.HashSet;
 import java.util.Set;
 
+import com.uargflow.modules.perfil.Perfil;
+
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,4 +1,4 @@
-package com.uargflow.modules.usuario;
+package com.uargflow.modules.perfil;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

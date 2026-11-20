@@ -1,4 +1,4 @@
-package com.uargflow.modules.usuario;
+package com.uargflow.modules.perfil;
 
 import java.util.HashSet;
 import java.util.Set;
