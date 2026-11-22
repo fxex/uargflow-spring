@@ -10,5 +10,6 @@ import lombok.Data;
 public class UsuarioSeguridadDTO {
     private Long idUsuario;
     private String correo;
-    private Set<String> permisos; 
+    private Set<String> perfiles;
+    private Set<String> permisos;
 }

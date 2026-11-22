@@ -7,22 +7,20 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.List;
 
 @Component
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
@@ -46,14 +44,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             // 3. Validar el token
             if (jwtUtil.validarToken(token, jwtSecret)) {
 
-                // 4. Extraer el email del usuario
+                // 4. Extraer el ID del usuario y cargar perfiles y permisos vigentes
                 Long idUsuario = Long.parseLong(jwtUtil.obtenerIdUsuarioToken(token, jwtSecret));
 
                 UsuarioSeguridadDTO usuario = this.usuarioService.obtenerUsuarioPorIdUsuario(idUsuario);
-                List<SimpleGrantedAuthority> authorities = usuario.getPermisos().stream().map(SimpleGrantedAuthority::new).toList(); 
+                List<SimpleGrantedAuthority> authorities = usuario.getPermisos().stream()
+                        .map(SimpleGrantedAuthority::new).toList();
                 // 5. Crear el objeto de autenticación para Spring Security
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        new UsuarioPrincipal(usuario.getIdUsuario(), usuario.getCorreo()), null, authorities);
+                        new UsuarioPrincipal(usuario.getIdUsuario(), usuario.getCorreo(),
+                                usuario.getPerfiles(), usuario.getPermisos()), null, authorities);
 
                 // 6. Guardarlo en el contexto de seguridad (El usuario ya está autenticado para
                 // esta petición)
