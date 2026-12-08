@@ -1,0 +1,3 @@
+logging:
+  level:
+    '[com.uargflow]': ${UARGFLOW_TEST_LOG_LEVEL}
