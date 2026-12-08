@@ -32,4 +32,16 @@ create table if not exists usuario_perfil(
 	constraint fk_usuario foreign key (id_usuario) references usuario(id_usuario)
 );
 
+-- Autoridades para administrar perfiles y consultar el catálogo de permisos.
+-- Asignarlas a los perfiles administradores mediante perfil_permiso según corresponda.
+insert into permiso (nombre)
+select 'PERFIL_LEER' where not exists (select 1 from permiso where nombre = 'PERFIL_LEER');
+insert into permiso (nombre)
+select 'PERFIL_CREAR' where not exists (select 1 from permiso where nombre = 'PERFIL_CREAR');
+insert into permiso (nombre)
+select 'PERFIL_EDITAR' where not exists (select 1 from permiso where nombre = 'PERFIL_EDITAR');
+insert into permiso (nombre)
+select 'PERFIL_ELIMINAR' where not exists (select 1 from permiso where nombre = 'PERFIL_ELIMINAR');
+insert into permiso (nombre)
+select 'PERMISO_LEER' where not exists (select 1 from permiso where nombre = 'PERMISO_LEER');
 
