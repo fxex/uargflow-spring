@@ -46,10 +46,17 @@ class UsuarioEndpointSecurityTest {
         mvc.perform(get("/usuarios?page=0&size=20")
                         .with(user("ana").authorities(new SimpleGrantedAuthority(PermisosUsuario.LEER))))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id_usuario").value(7))
+                .andExpect(jsonPath("$.content[0].idUsuario").doesNotExist())
                 .andExpect(jsonPath("$.content[0].nombre").value("Ana"))
                 .andExpect(jsonPath("$.content[0].email").value("ana@example.com"))
                 .andExpect(jsonPath("$.content[0].perfiles[0]").value("ADMIN"))
-                .andExpect(jsonPath("$.totalElements").value(1));
+                .andExpect(jsonPath("$.page.total_elements").value(1))
+                .andExpect(jsonPath("$.page.number").value(0))
+                .andExpect(jsonPath("$.page.size").value(20))
+                .andExpect(jsonPath("$.page.total_pages").value(1))
+                .andExpect(jsonPath("$.page.totalElements").doesNotExist())
+                .andExpect(jsonPath("$.totalElements").doesNotExist());
     }
 
     @Test

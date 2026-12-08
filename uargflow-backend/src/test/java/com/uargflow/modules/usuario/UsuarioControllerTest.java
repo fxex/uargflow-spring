@@ -13,7 +13,6 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.Mockito.*;
 
 class UsuarioControllerTest {
@@ -27,7 +26,7 @@ class UsuarioControllerTest {
                 new UsuarioTablaDTO(7L, "Ana", "ana@example.com", Set.of("ADMIN"))));
         when(servicio.listarUsuarios(pagina)).thenReturn(esperada);
 
-        assertSame(esperada, controller.listar(pagina));
+        assertEquals(esperada.getContent(), controller.listar(pagina).getContent());
         verify(servicio).listarUsuarios(pagina);
     }
 
@@ -35,6 +34,8 @@ class UsuarioControllerTest {
     void limitaElTamanoMaximoDePagina() {
         UsuarioService servicio = mock(UsuarioService.class);
         UsuarioController controller = new UsuarioController(servicio);
+        when(servicio.listarUsuarios(PageRequest.of(2, 100)))
+                .thenReturn(Page.empty(PageRequest.of(2, 100)));
 
         controller.listar(PageRequest.of(2, 500));
 
