@@ -32,6 +32,12 @@ create table if not exists usuario_perfil(
 	constraint fk_usuario foreign key (id_usuario) references usuario(id_usuario)
 );
 
+create table if not exists jwt_revocado(
+	token_hash char(64) primary key,
+	expira_en datetime(6) not null,
+	index idx_jwt_revocado_expira_en (expira_en)
+);
+
 -- Autoridades para administrar perfiles y consultar el catálogo de permisos.
 -- Asignarlas a los perfiles administradores mediante perfil_permiso según corresponda.
 insert into permiso (nombre)

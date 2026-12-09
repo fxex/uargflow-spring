@@ -2,6 +2,7 @@ package com.uargflow.modules.usuario;
 
 import com.uargflow.config.JwtAuthenticationFilter;
 import com.uargflow.config.SecurityConfig;
+import com.uargflow.modules.auth.JwtRevocadoService;
 import com.uargflow.modules.usuario.contratos.UsuarioTablaDTO;
 import com.uargflow.utils.JwtUtil;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ class UsuarioCrudEndpointTest {
     @Autowired MockMvc mvc;
     @MockitoBean UsuarioService usuarioService;
     @MockitoBean JwtUtil jwtUtil;
+    @MockitoBean JwtRevocadoService jwtRevocadoService;
 
     private static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.UserRequestPostProcessor con(String permiso) {
         return user("ana").authorities(new SimpleGrantedAuthority(permiso));

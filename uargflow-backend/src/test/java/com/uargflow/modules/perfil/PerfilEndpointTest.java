@@ -2,6 +2,7 @@ package com.uargflow.modules.perfil;
 
 import com.uargflow.config.JwtAuthenticationFilter;
 import com.uargflow.config.SecurityConfig;
+import com.uargflow.modules.auth.JwtRevocadoService;
 import com.uargflow.modules.perfil.contratos.PerfilDTO;
 import com.uargflow.modules.perfil.contratos.PermisoDTO;
 import com.uargflow.modules.usuario.UsuarioService;
@@ -32,6 +33,7 @@ class PerfilEndpointTest {
     @MockitoBean PerfilService perfilService;
     @MockitoBean PermisoService permisoService;
     @MockitoBean JwtUtil jwtUtil;
+    @MockitoBean JwtRevocadoService jwtRevocadoService;
     @MockitoBean UsuarioService usuarioService;
 
     private static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.UserRequestPostProcessor con(String permiso) {

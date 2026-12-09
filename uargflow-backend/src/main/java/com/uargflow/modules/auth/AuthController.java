@@ -8,7 +8,7 @@ import com.uargflow.modules.usuario.UsuarioService;
 import com.uargflow.modules.usuario.contratos.UsuarioDTO;
 import com.uargflow.utils.JwtUtil;
 
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -21,7 +21,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/auth")
 @CrossOrigin(origins = "*")
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class AuthController {
     @Value("${app.google.client-id}")
@@ -33,9 +33,17 @@ public class AuthController {
     @Value("${app.jwt.expiration}")
     private Long jwtExpiration;
 
-    private UsuarioService usuarioService;
+    private final UsuarioService usuarioService;
 
-    private JwtUtil jwtUtil;
+    private final JwtUtil jwtUtil;
+
+    private final JwtRevocadoService jwtRevocadoService;
+
+    @PostMapping("/logout")
+    public Map<String, String> logout(@RequestHeader("Authorization") String authorization) {
+        jwtRevocadoService.revocar(authorization.substring("Bearer ".length()));
+        return Map.of("mensaje", "Sesión cerrada");
+    }
 
     @PostMapping("/google")
     public ResponseEntity<?> login(@RequestBody Map<String, String> body) {
