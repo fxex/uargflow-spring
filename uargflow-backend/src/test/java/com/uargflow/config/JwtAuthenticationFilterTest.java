@@ -1,6 +1,8 @@
 package com.uargflow.config;
 
 import com.uargflow.modules.usuario.UsuarioService;
+import com.uargflow.modules.usuario.UsuarioException;
+import org.springframework.http.HttpStatus;
 import com.uargflow.modules.usuario.contratos.UsuarioSeguridadDTO;
 import com.uargflow.utils.JwtUtil;
 import jakarta.servlet.FilterChain;
@@ -86,5 +88,22 @@ class JwtAuthenticationFilterTest {
         assertEquals(Set.of("EDITAR"), ((UsuarioPrincipal) actual.getPrincipal()).getPermisos());
         assertEquals("EDITAR", actual.getAuthorities().iterator().next().getAuthority());
         verify(usuarioService, times(2)).obtenerUsuarioPorIdUsuario(7L);
+    }
+
+    @Test
+    void usuarioEliminadoNoAutenticaNiRompeLaPeticion() throws Exception {
+        ReflectionTestUtils.setField(filter, "jwtSecret", "secret");
+        when(jwtUtil.validarToken("token", "secret")).thenReturn(true);
+        when(jwtUtil.obtenerIdUsuarioToken("token", "secret")).thenReturn("7");
+        when(usuarioService.obtenerUsuarioPorIdUsuario(7L))
+                .thenThrow(new UsuarioException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer token");
+        FilterChain chain = mock(FilterChain.class);
+
+        filter.doFilter(request, new MockHttpServletResponse(), chain);
+
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        verify(chain).doFilter(any(), any());
     }
 }

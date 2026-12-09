@@ -11,6 +11,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
     Optional<Usuario> findByEmail(String email);
+    boolean existsByEmailIgnoreCase(String email);
+    boolean existsByEmailIgnoreCaseAndIdUsuarioNot(String email, Long idUsuario);
     boolean existsByPerfiles_IdPerfil(Long idPerfil);
 
     @Query("""

@@ -1,6 +1,7 @@
 package com.uargflow.config;
 
 import com.uargflow.modules.usuario.UsuarioService;
+import com.uargflow.modules.usuario.UsuarioException;
 import com.uargflow.modules.usuario.contratos.UsuarioSeguridadDTO;
 import com.uargflow.utils.JwtUtil;
 import jakarta.servlet.FilterChain;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -47,17 +49,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 // 4. Extraer el ID del usuario y cargar perfiles y permisos vigentes
                 Long idUsuario = Long.parseLong(jwtUtil.obtenerIdUsuarioToken(token, jwtSecret));
 
-                UsuarioSeguridadDTO usuario = this.usuarioService.obtenerUsuarioPorIdUsuario(idUsuario);
-                List<SimpleGrantedAuthority> authorities = usuario.getPermisos().stream()
-                        .map(SimpleGrantedAuthority::new).toList();
-                // 5. Crear el objeto de autenticación para Spring Security
-                UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        new UsuarioPrincipal(usuario.getIdUsuario(), usuario.getCorreo(),
-                                usuario.getPerfiles(), usuario.getPermisos()), null, authorities);
-
-                // 6. Guardarlo en el contexto de seguridad (El usuario ya está autenticado para
-                // esta petición)
-                SecurityContextHolder.getContext().setAuthentication(authentication);
+                try {
+                    UsuarioSeguridadDTO usuario = this.usuarioService.obtenerUsuarioPorIdUsuario(idUsuario);
+                    List<SimpleGrantedAuthority> authorities = usuario.getPermisos().stream()
+                            .map(SimpleGrantedAuthority::new).toList();
+                    UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
+                            new UsuarioPrincipal(usuario.getIdUsuario(), usuario.getCorreo(),
+                                    usuario.getPerfiles(), usuario.getPermisos()), null, authorities);
+                    SecurityContextHolder.getContext().setAuthentication(authentication);
+                } catch (UsuarioException exception) {
+                    if (exception.getStatus() != HttpStatus.NOT_FOUND) {
+                        throw exception;
+                    }
+                    SecurityContextHolder.clearContext();
+                }
             }
         }
 

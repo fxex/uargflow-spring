@@ -21,7 +21,7 @@ create table if not exists perfil_permiso(
 create table if not EXISTS usuario(
 	id_usuario bigint auto_increment primary key,
 	nombre varchar(255) not null,
-	email varchar(255) not null
+	email varchar(255) not null unique
 );
 
 create table if not exists usuario_perfil(
@@ -44,4 +44,14 @@ insert into permiso (nombre)
 select 'PERFIL_ELIMINAR' where not exists (select 1 from permiso where nombre = 'PERFIL_ELIMINAR');
 insert into permiso (nombre)
 select 'PERMISO_LEER' where not exists (select 1 from permiso where nombre = 'PERMISO_LEER');
+
+-- Autoridades para administrar usuarios; asignarlas al perfil administrador.
+insert into permiso (nombre)
+select 'USUARIO_LEER' where not exists (select 1 from permiso where nombre = 'USUARIO_LEER');
+insert into permiso (nombre)
+select 'USUARIO_CREAR' where not exists (select 1 from permiso where nombre = 'USUARIO_CREAR');
+insert into permiso (nombre)
+select 'USUARIO_EDITAR' where not exists (select 1 from permiso where nombre = 'USUARIO_EDITAR');
+insert into permiso (nombre)
+select 'USUARIO_ELIMINAR' where not exists (select 1 from permiso where nombre = 'USUARIO_ELIMINAR');
 
