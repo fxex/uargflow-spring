@@ -9,7 +9,9 @@ import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
 import java.security.Key;
+import java.time.Instant;
 import java.util.Date;
+import java.util.UUID;
 
 @Component
 public class JwtUtil {
@@ -23,6 +25,7 @@ public class JwtUtil {
 
         return Jwts.builder()
                 .setSubject(usuario.getIdUsuario().toString()) // El "dueño" del token es el email
+                .setId(UUID.randomUUID().toString())
                 .claim("correo", usuario.getEmail()) // Puedes guardar info extra aquí
                 .setIssuedAt(ahora) // Fecha de creación
                 .setExpiration(fechaExpiracion) // Fecha de vencimiento
@@ -39,6 +42,17 @@ public class JwtUtil {
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
+    }
+
+    public Instant obtenerVencimiento(String token, String secret) {
+        Key key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getExpiration()
+                .toInstant();
     }
 
     // Valida que el token esté bien firmado y no haya expirado

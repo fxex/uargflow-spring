@@ -1,8 +1,11 @@
 package com.uargflow.config;
 
 import com.uargflow.modules.usuario.UsuarioService;
+import com.uargflow.modules.usuario.UsuarioException;
+import org.springframework.http.HttpStatus;
 import com.uargflow.modules.usuario.contratos.UsuarioSeguridadDTO;
 import com.uargflow.utils.JwtUtil;
+import com.uargflow.modules.auth.JwtRevocadoService;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -16,13 +19,15 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.*;
 
 class JwtAuthenticationFilterTest {
 
     private final JwtUtil jwtUtil = mock(JwtUtil.class);
     private final UsuarioService usuarioService = mock(UsuarioService.class);
-    private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtUtil, usuarioService);
+    private final JwtRevocadoService revocados = mock(JwtRevocadoService.class);
+    private final JwtAuthenticationFilter filter = new JwtAuthenticationFilter(jwtUtil, usuarioService, revocados);
 
     @AfterEach
     void limpiarContexto() {
@@ -86,5 +91,59 @@ class JwtAuthenticationFilterTest {
         assertEquals(Set.of("EDITAR"), ((UsuarioPrincipal) actual.getPrincipal()).getPermisos());
         assertEquals("EDITAR", actual.getAuthorities().iterator().next().getAuthority());
         verify(usuarioService, times(2)).obtenerUsuarioPorIdUsuario(7L);
+    }
+
+    @Test
+    void usuarioEliminadoNoAutenticaNiRompeLaPeticion() throws Exception {
+        ReflectionTestUtils.setField(filter, "jwtSecret", "secret");
+        when(jwtUtil.validarToken("token", "secret")).thenReturn(true);
+        when(jwtUtil.obtenerIdUsuarioToken("token", "secret")).thenReturn("7");
+        when(usuarioService.obtenerUsuarioPorIdUsuario(7L))
+                .thenThrow(new UsuarioException(HttpStatus.NOT_FOUND, "Usuario no encontrado"));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer token");
+        FilterChain chain = mock(FilterChain.class);
+
+        filter.doFilter(request, new MockHttpServletResponse(), chain);
+
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        verify(chain).doFilter(any(), any());
+    }
+
+    @Test
+    void tokenRevocadoResponde401YNoContinuaLaCadena() throws Exception {
+        ReflectionTestUtils.setField(filter, "jwtSecret", "secret");
+        when(jwtUtil.validarToken("token", "secret")).thenReturn(true);
+        when(revocados.estaRevocado("token")).thenReturn(true);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer token");
+        MockHttpServletResponse response = new MockHttpServletResponse();
+        FilterChain chain = mock(FilterChain.class);
+
+        filter.doFilter(request, response, chain);
+
+        assertEquals(401, response.getStatus());
+        assertTrue(response.getContentType().contains("application/problem+json"));
+        assertTrue(response.getContentAsString().contains("Token revocado"));
+        assertNull(SecurityContextHolder.getContext().getAuthentication());
+        verifyNoInteractions(usuarioService);
+        verifyNoInteractions(chain);
+    }
+
+    @Test
+    void tokenVigenteConsultaRevocacionAntesDeAutenticar() throws Exception {
+        ReflectionTestUtils.setField(filter, "jwtSecret", "secret");
+        when(jwtUtil.validarToken("token", "secret")).thenReturn(true);
+        when(jwtUtil.obtenerIdUsuarioToken("token", "secret")).thenReturn("7");
+        when(usuarioService.obtenerUsuarioPorIdUsuario(7L)).thenReturn(
+                new UsuarioSeguridadDTO(7L, "ana@example.com", Set.of(), Set.of("LEER")));
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer token");
+
+        filter.doFilter(request, new MockHttpServletResponse(), mock(FilterChain.class));
+
+        verify(revocados).estaRevocado("token");
+        assertEquals("LEER", SecurityContextHolder.getContext().getAuthentication()
+                .getAuthorities().iterator().next().getAuthority());
     }
 }

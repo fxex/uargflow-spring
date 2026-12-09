@@ -2,6 +2,7 @@ package com.uargflow.modules.usuario;
 
 import com.uargflow.config.JwtAuthenticationFilter;
 import com.uargflow.config.SecurityConfig;
+import com.uargflow.modules.auth.JwtRevocadoService;
 import com.uargflow.modules.usuario.contratos.UsuarioTablaDTO;
 import com.uargflow.utils.JwtUtil;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,9 @@ class UsuarioEndpointSecurityTest {
 
     @MockitoBean
     private JwtUtil jwtUtil;
+
+    @MockitoBean
+    private JwtRevocadoService jwtRevocadoService;
 
     @Test
     void leerUsuariosRequierePermisoYDevuelvePagina() throws Exception {

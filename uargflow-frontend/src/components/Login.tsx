@@ -1,9 +1,12 @@
-import { GoogleOAuthProvider, GoogleLogin, type CredentialResponse } from '@react-oauth/google';
+import { useState } from 'react';
+import { GoogleOAuthProvider, GoogleLogin, googleLogout, type CredentialResponse } from '@react-oauth/google';
 
 // Vite lee las variables de entorno usando import.meta.env
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 const Login = () => {
+    const [autenticado, setAutenticado] = useState(() => Boolean(localStorage.getItem("token")));
+    const [oneTapHabilitado, setOneTapHabilitado] = useState(() => sessionStorage.getItem("logout_manual") !== "true");
 
     const manejarRespuestaGoogle = async (credencialResponse: CredentialResponse) => {
         // Obtenemos el token criptográfico que nos dio Google
@@ -26,10 +29,12 @@ const Login = () => {
 
             if (respuesta.ok) {
                 const datos = await respuesta.json();
-                console.log("¡Respuesta del servidor!", datos);
 
                 // Guardamos el JWT en el navegador
                 localStorage.setItem("token", datos.jwt);
+                sessionStorage.removeItem("logout_manual");
+                setAutenticado(true);
+                setOneTapHabilitado(true);
                 alert(`¡Bienvenido ${datos.nombre}!`);
 
             } else {
@@ -37,6 +42,30 @@ const Login = () => {
             }
         } catch (error) {
             console.error("Error al conectar con Spring Boot:", error);
+        }
+    };
+
+    const cerrarSesion = async () => {
+        const token = localStorage.getItem("token");
+        try {
+            if (token) {
+                const respuesta = await fetch("http://localhost:8080/api/auth/logout", {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!respuesta.ok) {
+                    throw new Error("No se pudo invalidar el JWT en el servidor");
+                }
+            }
+        } catch (error) {
+            console.error(error);
+            alert("Se cerró la sesión local, pero no se pudo confirmar la revocación del token.");
+        } finally {
+            localStorage.removeItem("token");
+            sessionStorage.setItem("logout_manual", "true");
+            setAutenticado(false);
+            setOneTapHabilitado(false);
+            googleLogout();
         }
     };
 
@@ -90,8 +119,12 @@ const Login = () => {
                         onError={() => {
                             console.log('El inicio de sesión de Google falló');
                         }}
-                        useOneTap
+                        useOneTap={!autenticado && oneTapHabilitado}
                     />
+
+                    {autenticado && (
+                        <button onClick={cerrarSesion}>Cerrar sesión</button>
+                    )}
 
                     {/* --- SECCIÓN DE PRUEBAS --- */}
                     <div style={{ marginTop: '30px', display: 'flex', gap: '15px' }}>
